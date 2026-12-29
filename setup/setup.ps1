@@ -8,9 +8,10 @@ $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ZothLibrary'
 $quiet = $env:ZOTH_SETUP_QUIET -eq '1'
 $fusion = Join-Path $env:APPDATA 'Blackmagic Design\DaVinci Resolve\Support\Fusion'
 $presets = Join-Path $fusion 'Templates\ZothMotion.drfx'
+# The menu script of older versions, removed when updating
 $menu = Join-Path $fusion 'Scripts\Utility\Zoth Library.lua'
 $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Zoth Library.lnk'
-# install.ps1 is only here to clean up after older versions
+# resolve and install.ps1 are only here to clean up after older versions
 $parts = 'Zoth Library.exe', '_internal', 'dist', 'previews', 'sfx', 'resolve', 'install.ps1', 'setup.ps1'
 
 function Show-Note($text, $icon) {
@@ -41,11 +42,11 @@ try {
     Remove-Parts
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $PSScriptRoot 'payload.zip'), $dir)
-    # Presets and menu script for Resolve
-    New-Item -ItemType Directory -Force (Split-Path $presets), (Split-Path $menu) | Out-Null
+    # Presets for Resolve
+    New-Item -ItemType Directory -Force (Split-Path $presets) | Out-Null
     $bundle = Join-Path $dir 'dist\ZothMotion.drfx'
     if (-not (Test-Path $presets) -or (Get-FileHash $bundle).Hash -ne (Get-FileHash $presets).Hash) { Copy-Item $bundle $presets -Force }
-    Copy-Item (Join-Path $dir 'resolve\Zoth Library.lua') $menu -Force
+    if (Test-Path $menu) { Remove-Item $menu -Force }
     # Start menu entry with a hotkey, so the library opens from anywhere, Resolve included
     $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
     $lnk.TargetPath = $exe; $lnk.WorkingDirectory = $dir; $lnk.Hotkey = 'CTRL+ALT+SHIFT+Z'; $lnk.Save()

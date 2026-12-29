@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, 
 
 ROOT = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bridge import Bridge
 DATA = os.environ.get("ZOTH_LIBRARY_DATA") or os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "ZothLibrary")
 CONFIG, CACHE = os.path.join(DATA, "library.json"), os.path.join(DATA, "thumbs")
 TEMPLATES = os.path.join(os.environ.get("APPDATA", ""), "Blackmagic Design", "DaVinci Resolve", "Support", "Fusion", "Templates")
@@ -24,8 +23,7 @@ KIND = {e: k for k, v in TYPES.items() for e in v.split()}
 THUMB = QSize(176, 99)
 INSTANCE = "ZothLibrary-" + hashlib.sha1(DATA.lower().encode("utf8")).hexdigest()[:12]
 ACCENT, TEAL = "#ff5440", "#2ed9c7"
-PUT_HELP = {"Transitions": "Goes on the cut nearest the playhead.", "Effects": "Goes on the clip under the playhead.",
-            "Titles": "Goes on a free track at the playhead.", "Generators": "Goes on a free track at the playhead."}
+HOW_TO = {"Transitions": "onto a cut", "Effects": "onto a clip", "Titles": "onto an empty track", "Generators": "onto an empty track"}
 
 
 class Item:
@@ -208,7 +206,6 @@ class Window(QMainWindow):
         except (OSError, ValueError): s.cfg = {}
         s.cfg = {"folders": [], "volume": 70, "autoplay": False, "top": False, **s.cfg}
         s.scans, s.current, s.source = {}, None, None
-        s.bridge = Bridge()
 
         # left: sources
         s.side = QListWidget(); s.side.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); s.side.currentItemChanged.connect(lambda *_: s.load())
@@ -236,22 +233,18 @@ class Window(QMainWindow):
         s.player.durationChanged.connect(s.seek.setMaximum); s.player.positionChanged.connect(lambda v: s.seek.isSliderDown() or s.seek.setValue(v))
         s.vol = QSlider(Qt.Horizontal, maximum=100); s.vol.valueChanged.connect(lambda v: (s.audio.setVolume((v / 100) ** 2), s.save(volume=v))); s.vol.setValue(s.cfg["volume"])
         s.sfx = DragButton(); s.sfx.clicked.connect(lambda: s.start(s.sfx.path, loop=False))
-        s.put, s.put_sfx, s.link = QPushButton("Put in Resolve", objectName="main"), QPushButton("Put sound in Resolve"), QLabel(wordWrap=True)
-        s.put.clicked.connect(lambda: s.do_put(s.current)); s.put_sfx.clicked.connect(lambda: s.do_put(s.current, sound=True))
         s.action, s.reveal = QPushButton(), QPushButton("Show in Explorer")
         s.action.clicked.connect(s.do_action); s.reveal.clicked.connect(s.do_reveal)
         s.hover = QCheckBox("Autoplay on hover", checked=s.cfg["autoplay"]); s.hover.toggled.connect(lambda v: s.save(autoplay=v))
         s.top = QCheckBox("Stay on top of Resolve", checked=s.cfg["top"]); s.top.toggled.connect(s.set_top)
         vol = QHBoxLayout(); vol.addWidget(QLabel("Volume")); vol.addWidget(s.vol)
-        right = s.column(s.stack, s.seek, s.title, s.info, s.put, s.link, s.play, s.sfx, s.put_sfx, s.action, s.reveal, None, vol, s.hover, s.top); right.setFixedWidth(400)
+        right = s.column(s.stack, s.seek, s.title, s.info, s.play, s.sfx, s.action, s.reveal, None, vol, s.hover, s.top); right.setFixedWidth(400)
 
         split = QSplitter(); [split.addWidget(w) for w in (left, mid, right)]; split.setStretchFactor(1, 1); split.setSizes([200, 580, 400]); s.setCentralWidget(split)
         s.grid.hovered.connect(lambda i: s.hover.isChecked() and s.isActiveWindow() and s.show_item(i))
         s.grid.clicked.connect(lambda ix: s.show_item(ix.data(Qt.UserRole), force=True))
         s.grid.selectionModel().currentChanged.connect(lambda ix, _: ix.isValid() and s.show_item(ix.data(Qt.UserRole), play=s.hover.isChecked() and s.isActiveWindow()))
-        s.grid.doubleClicked.connect(lambda ix: s.do_put(ix.data(Qt.UserRole)))
         s.model.sig.done.connect(s.thumb_arrived)
-        s.answer = QTimer(interval=300); s.answer.timeout.connect(s.check_answer)
         s.watch = QFileSystemWatcher(); s.settle = QTimer(singleShot=True, interval=1200); s.settle.timeout.connect(s.load)
         s.watch.directoryChanged.connect(lambda _: s.settle.start())
         s.setWindowFlag(Qt.WindowStaysOnTopHint, s.cfg["top"]); s.fill_side(); s.empty()
@@ -319,7 +312,7 @@ class Window(QMainWindow):
     # preview
     def empty(s):
         s.show_text("Click an item to preview it"); s.title.setText(""); s.info.setText("")
-        for w in (s.put, s.put_sfx, s.action, s.sfx, s.reveal, s.play): w.hide()
+        for w in (s.action, s.sfx, s.reveal, s.play): w.hide()
 
     def show_text(s, text): s.still.setPixmap(QPixmap()); s.still.setText(text); s.stack.setCurrentWidget(s.still)
 
@@ -336,11 +329,10 @@ class Window(QMainWindow):
     def show_item(s, i, force=False, play=True):
         if i is None or (s.current is i and not force): return
         s.current = i; s.player.stop(); s.title.setText(i.name); s.reveal.show()
-        s.put.setVisible(s.put_kind(i) is not None); s.put_sfx.setVisible(bool(i.sound))
         moving = i.kind in ("Video", "Audio", "Preset"); s.play.setVisible(moving); s.seek.setEnabled(moving)
         s.action.setVisible(i.kind in ("Preset", "Template")); s.sfx.setVisible(bool(i.sound))
         size = os.path.getsize(i.path) / 1024 if os.path.exists(i.path) else 0
-        s.info.setText({"Preset": PUT_HELP.get(i.group, ""),
+        s.info.setText({"Preset": f"Copy the name, search for it in Resolve's Effects panel, then drag it {HOW_TO.get(i.group, 'onto the timeline')}.",
                         "Template": "Fusion template. Install it and restart Resolve once before using it."}.get(i.kind, f"{i.kind}  •  {size / 1024:.1f} MB" if size > 1024 else f"{i.kind}  •  {size:.0f} KB"))
         s.action.setText("Copy name for Resolve search" if i.preset else "Install in Resolve")
         if i.sound: s.sfx.path = i.sound; s.sfx.setText("♪ " + os.path.basename(i.sound)[:-4] + "   (click to hear, drag to timeline)")
@@ -362,31 +354,6 @@ class Window(QMainWindow):
     def thumb_arrived(s, path, img):
         if s.current and s.current.path == path and s.current.kind in ("Audio", "Template"):
             s.show_text("" if not img.isNull() else "No picture for this file"); s.set_still(QPixmap.fromImage(img))
-
-    # put in Resolve
-    @staticmethod
-    def put_kind(i):
-        """What the script in Resolve should do with this item; None when it can't be placed."""
-        if i.preset: return i.group
-        if i.kind != "Template": return i.kind
-        if i.path.lower().endswith(".drfx"): return None
-        try: return os.path.basename(os.path.dirname(template_target(i.path)))
-        except OSError: return None
-
-    def do_put(s, i, sound=False):
-        if i is None: return
-        kind, name, path = ("Audio", i.sound, i.sound) if sound else (s.put_kind(i), i.name, i.path)
-        if kind is None: return
-        try: s.bridge.put(kind, os.path.basename(name), path)
-        except OSError as e: s.say(f"Couldn't hand it to Resolve: {e}", ACCENT); return
-        s.say(f"{os.path.basename(name)} is ready. In Resolve, set the playhead and click Workspace > Scripts > Zoth Library.")
-        s.answer.start(); show_resolve()
-
-    def check_answer(s):
-        got = s.bridge.poll()                                            # keeps looking: the same item can be placed again
-        if got: s.say(("✓ " if got[0] else "") + got[1], TEAL if got[0] else ACCENT)
-
-    def say(s, text, color="#9a9ab0"): s.link.setStyleSheet(f"color: {color}"); s.link.setText(text)
 
     def come_forward(s):
         s.setWindowState(s.windowState() & ~Qt.WindowMinimized); s.show(); s.raise_(); s.activateWindow()
@@ -413,20 +380,6 @@ class Window(QMainWindow):
         s.model.pool.waitForDone(3000); super().closeEvent(e)
 
 
-def show_resolve():
-    """Bring Resolve's window to the front, ready for the menu click."""
-    if sys.platform != "win32" or QApplication.platformName() == "offscreen": return
-    u = ctypes.windll.user32; u.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
-    for f in (u.IsWindowVisible, u.IsIconic, u.SetForegroundWindow): f.argtypes = [ctypes.c_void_p]
-    u.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    def each(h, _):
-        t = ctypes.create_unicode_buffer(64); u.GetWindowTextW(h, t, 64)
-        if not u.IsWindowVisible(h) or not t.value.startswith("DaVinci Resolve - "): return True
-        if u.IsIconic(h): u.ShowWindow(h, 9)
-        u.SetForegroundWindow(h); return False
-    u.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)(each), None)
-
-
 def template_target(path):
     """Where Resolve expects this template; the number of image inputs tells the type."""
     if path.lower().endswith(".drfx"): return os.path.join(TEMPLATES, os.path.basename(path))
@@ -448,7 +401,7 @@ QMainWindow, QWidget {{ background: #14141c; }}
 QListWidget, QListView, QLineEdit, QComboBox {{ background: #191923; border: 1px solid #2a2a38; border-radius: 6px; padding: 4px; }}
 QListWidget::item {{ padding: 8px; border-radius: 4px; }} QListWidget::item:selected {{ background: #2b2b3b; color: {TEAL}; }}
 QPushButton {{ background: #252533; border: 1px solid #33334a; border-radius: 6px; padding: 8px; }} QPushButton:hover {{ border-color: {TEAL}; }}
-QPushButton:disabled {{ color: #5c5c70; }} QPushButton#main {{ background: {ACCENT}; border: none; color: #14141c; font-weight: 600; }}
+QPushButton:disabled {{ color: #5c5c70; }}
 QLabel#title {{ font-size: 14pt; font-weight: 600; }}
 """
 
@@ -478,7 +431,7 @@ def self_check():
     """Used by tools/make_exe.py: exit code 0 when presets, sounds and video playback work in this build."""
     app = QApplication(sys.argv[:1]); w = Window(); w.quiet = False; w.audio.setMuted(True); w.show(); frames = []; items = w.model.items
     w.player.videoSink().videoFrameChanged.connect(lambda f: frames.append(1)); w.show_item(items[0])
-    whole = len(items) == 90 and all(os.path.exists(p) for i in items for p in (i.path, i.preview, i.sound) if p) and os.path.exists(os.path.join(ROOT, "resolve", "Zoth Library.lua"))
+    whole = len(items) == 90 and all(os.path.exists(p) for i in items for p in (i.path, i.preview, i.sound) if p)
     QTimer.singleShot(5000, app.quit); app.exec()
     with open(os.path.join(DATA, "self-check.txt"), "w", encoding="utf8") as f:
         f.write(f"items {len(items)}, all files {whole}, frames {len(frames)}, player {w.player.error()} {w.player.errorString()} {w.player.mediaStatus()} {w.player.playbackState()}")

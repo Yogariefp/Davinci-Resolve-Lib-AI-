@@ -2,15 +2,12 @@
 
 > **Note:** this is a personal project written with AI (Claude), and I haven't really checked the code, because it is only
 > meant to run locally on my own PC. Use it at your own risk.
->
-> **Known issue:** *Put in Resolve* doesn't work yet. Drag files to the timeline, or use *Copy name for Resolve search*, instead.
 
 ## Zoth Motion
 
 90 drag-and-drop motion presets, 33 sound effects and a preview library for DaVinci Resolve,
 including the free edition.
-The presets are native Fusion templates: no plugins or Studio-only tools. A small menu script places items from the
-library for you.
+The presets are native Fusion templates: no plugins or Studio-only tools. Everything goes in by drag and drop.
 
 ## Install
 
@@ -41,16 +38,8 @@ Text, colours, distance, easing and so on are in the Inspector.
 
 ## Zoth Library (previews, sounds, your own folders)
 
-Open it with **Ctrl+Alt+Shift+Z**. It is a separate window because Resolve Free does not allow script-made panels. Tick **Stay on top of Resolve** to keep it floating.
+Open it with **Ctrl+Alt+Shift+Z**. It is a separate window because Resolve Free does not allow script-made panels. Tick **Stay on top of Resolve** to keep it floating while you drag.
 
-- **Put in Resolve** (or double-click an item), then **Workspace > Scripts > Zoth Library** in Resolve, places it at the
-  playhead. Click the menu item again to place the same thing elsewhere.
-  - video, images, sounds, titles and generators go on a free track at the playhead, adding a track if needed. Existing clips
-    are not covered or moved. Imported files go in a *Zoth Library* bin.
-  - effects go on the clip under the playhead (if clips are stacked, select the one you want).
-  - transitions go on the cut nearest the playhead.
-- The line under the button shows the result. The menu click is needed because Resolve Free does not let other programs
-  edit the timeline.
 - Click an item to preview it. Previews stop when the window loses focus. Tick **Autoplay on hover** to play them by pointing.
 - **Motion presets:** previews come with a matching sound. Click *Copy name*, paste it into the search
   box in Resolve's Effects panel, and drag the preset on. Drag the sound button to an audio track.
@@ -81,7 +70,5 @@ Edit `tools/presets.py` (brand colours are on the line starting `INK, ACCENT`), 
     python tools/check_timing.py   # check the animation timing
     python tools/make_exe.py       # build release/ZothLibrarySetup.exe, then run it to update
     python library/test_app.py     # test the library app
-    python library/test_link.py    # test Put in Resolve on a pretend Resolve
 
-The menu script is `resolve/Zoth Library.lua`. After changing it, test it with `fuscript.exe resolve\test_link.lua`
-(fuscript is in Resolve's program folder) and build and run the setup again. To start the app without building: `python library/app.py`.
+To start the app without building: `python library/app.py`.

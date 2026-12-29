@@ -42,7 +42,6 @@ def main():
                     "--paths", "library", "--paths", "tools", "--exclude-module", "numpy", "--exclude-module", "PIL", "--distpath", os.path.join(WORK, "app"),
                     "--workpath", os.path.join(WORK, "tmp"), "--specpath", WORK, os.path.join("library", "app.py")], check=True)
     for d in ("dist", "previews", "sfx"): shutil.copytree(d, os.path.join(APP, d))
-    os.makedirs(os.path.join(APP, "resolve")); shutil.copy("resolve/Zoth Library.lua", os.path.join(APP, "resolve"))
     shutil.copy("setup/setup.ps1", APP)
 
     with tempfile.TemporaryDirectory() as data:
