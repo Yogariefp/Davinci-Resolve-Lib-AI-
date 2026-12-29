@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import presets
 from fusion import Ref, Expr
 from sim import Sim
+from sounds import sound_for
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "previews")
@@ -241,20 +242,6 @@ def picture(t, p, bypass, A, B):
     under = np.array([.13, .13, .19], np.float32)
     if t.kind == "Titles": return np.clip(img[..., :3] + A[..., :3] * .55 * (1 - img[..., 3:]), 0, 1)
     return np.clip(img[..., :3] + under * (1 - img[..., 3:]), 0, 1)
-
-
-def sound_for(t):
-    """The sound pack file that suits a preset, or None."""
-    n = t.name[3:]
-    for key, s in (("Whip Left", "Whoosh/Whoosh Right To Left"), ("Whip Right", "Whoosh/Whoosh Left To Right"), ("Whip", "Whoosh/Whoosh Fast"),
-                   ("Push", "Whoosh/Whoosh Soft"), ("Zoom Through", "Whoosh/Whoosh Deep"), ("Zoom Back", "Whoosh/Whoosh Deep"),
-                   ("Pan", None), ("Slow Zoom", None), ("Spin", "Whoosh/Spin Whirr"), ("Colour Flash", "Click/Camera Shutter"),
-                   ("Warm Leak", "Texture/Warm Glow"), ("Liquid", "Texture/Liquid"), ("Colour Panels", "Whoosh/Whoosh Double"),
-                   ("Ring Reveal", "Whoosh/Whoosh Airy"), ("Blinds", "Interface/Slide"), ("Bounce", "Pop/Bounce"), ("Letter Pop", "Pop/Bubble"),
-                   ("Pop", "Pop/Pop Soft"), ("Slide", "Interface/Slide"), ("Scale Down", "Impact/Impact Tight"), ("Typewriter", "Click/Typing Run"),
-                   ("Letter Drop", "Pop/Bounce"), ("Letter", "Texture/Shimmer"), ("Label Tag", "Pop/Pop High"), ("Pill", "Pop/Pop High"),
-                   ("Lower Third", "Interface/Slide"), ("Two Line", "Whoosh/Whoosh Soft"), ("Ring Burst", "Pop/Pop Deep")):
-        if key in n: return s and s + ".wav"
 
 
 def render(name):

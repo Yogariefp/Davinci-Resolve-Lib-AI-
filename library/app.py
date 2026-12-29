@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, 
                                QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QSlider, QSplitter, QStackedWidget, QStyle,
                                QStyledItemDelegate, QVBoxLayout, QWidget)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bridge import Bridge
 DATA = os.environ.get("ZOTH_LIBRARY_DATA") or os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "ZothLibrary")
@@ -36,10 +36,10 @@ class Item:
 
 
 def pack_presets():
-    import presets, preview
+    import presets, sounds
     out = []
     for t in presets.ALL:
-        snd = preview.sound_for(t)
+        snd = sounds.sound_for(t)
         out.append(Item(t.name, os.path.join(ROOT, "dist", "templates", "Edit", t.kind, "Zoth Motion", t.name + ".setting"), "Preset", t.kind,
                         os.path.join(ROOT, "previews", t.kind, t.name + ".mp4"), snd and os.path.join(ROOT, "sfx", *snd.split("/")), True))
     return out
@@ -200,6 +200,7 @@ class DragButton(QPushButton):
 
 # ------------------------------------------------------------------ window
 class Window(QMainWindow):
+    quiet = True                                                         # pause when another window has the focus
     def __init__(s):
         super().__init__(); s.setWindowTitle("Zoth Library"); s.resize(1180, 720)
         os.makedirs(CACHE, exist_ok=True)
@@ -323,7 +324,7 @@ class Window(QMainWindow):
     def show_text(s, text): s.still.setPixmap(QPixmap()); s.still.setText(text); s.stack.setCurrentWidget(s.still)
 
     def changeEvent(s, e):
-        if e.type() == QEvent.ActivationChange and not s.isActiveWindow(): s.player.pause()      # silent while you work in Resolve
+        if e.type() == QEvent.ActivationChange and s.quiet and not s.isActiveWindow(): s.player.pause()      # silent while you work in Resolve
         super().changeEvent(e)
 
     def start(s, path, loop, play=True):
@@ -473,7 +474,19 @@ def listen(w):
     server.newConnection.connect(visitor); server.listen(INSTANCE); return server
 
 
+def self_check():
+    """Used by tools/make_exe.py: exit code 0 when presets, sounds and video playback work in this build."""
+    app = QApplication(sys.argv[:1]); w = Window(); w.quiet = False; w.audio.setMuted(True); w.show(); frames = []; items = w.model.items
+    w.player.videoSink().videoFrameChanged.connect(lambda f: frames.append(1)); w.show_item(items[0])
+    whole = len(items) == 90 and all(os.path.exists(p) for i in items for p in (i.path, i.preview, i.sound) if p) and os.path.exists(os.path.join(ROOT, "resolve", "Zoth Library.lua"))
+    QTimer.singleShot(5000, app.quit); app.exec()
+    with open(os.path.join(DATA, "self-check.txt"), "w", encoding="utf8") as f:
+        f.write(f"items {len(items)}, all files {whole}, frames {len(frames)}, player {w.player.error()} {w.player.errorString()} {w.player.mediaStatus()} {w.player.playbackState()}")
+    w.close(); return 0 if whole and len(frames) > 5 else 1
+
+
 def main():
+    if "--self-check" in sys.argv: return self_check()
     app = QApplication(sys.argv); folders = [os.path.abspath(p) for p in sys.argv[1:] if os.path.isdir(p)]
     if hand_over(folders): return 0
     app.setStyle("Fusion"); app.setStyleSheet(STYLE); app.setWindowIcon(QIcon(os.path.join(ROOT, "dist", "templates", "Edit", "Generators", "Zoth Motion", "ZM Ring Burst.png")))

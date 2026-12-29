@@ -18,8 +18,10 @@ if (-not (Test-Path $target) -or (Get-FileHash $source).Hash -ne (Get-FileHash $
 Copy-Item (Join-Path $PSScriptRoot 'resolve\Zoth Library.lua') $menu -Force
 # Start menu shortcut with a hotkey, so the library opens from anywhere, Resolve included. Run install.ps1 again if you move this folder.
 $python = Join-Path $PSScriptRoot '.venv\Scripts\pythonw.exe'
+$exe = Join-Path $PSScriptRoot 'Zoth Library.exe'
 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
-if (Test-Path $python) { $lnk.TargetPath = $python; $lnk.Arguments = '"' + (Join-Path $PSScriptRoot 'library\app.py') + '"' }
+if (Test-Path $exe) { $lnk.TargetPath = $exe }
+elseif (Test-Path $python) { $lnk.TargetPath = $python; $lnk.Arguments = '"' + (Join-Path $PSScriptRoot 'library\app.py') + '"' }
 else { $lnk.TargetPath = Join-Path $PSScriptRoot 'Zoth Library.bat' }
 $lnk.WorkingDirectory = $PSScriptRoot
 $lnk.Hotkey = 'CTRL+ALT+SHIFT+Z'

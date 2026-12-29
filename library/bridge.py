@@ -1,7 +1,7 @@
 """Hands a request to resolve/Zoth Library.lua, the script behind Resolve's Workspace > Scripts > Zoth Library."""
-import os, re, uuid
+import os, re, sys, uuid
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUPPORT = os.path.join(os.environ.get("APPDATA", ""), "Blackmagic Design", "DaVinci Resolve", "Support")
 MENU = os.path.join(SUPPORT, "Fusion", "Scripts", "Utility", "Zoth Library.lua")
 LOG = os.path.join(SUPPORT, "logs", "ResolveDebug.txt")

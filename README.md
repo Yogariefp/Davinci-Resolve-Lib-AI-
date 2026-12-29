@@ -14,7 +14,11 @@ library for you.
 
 ## Install
 
-Save your project, then right-click `install.ps1` > **Run with PowerShell**. Restart Resolve. Run it again if you move this
+**Easiest:** run `ZothLibrarySetup.exe` (made with `python tools/make_exe.py`, see below). It needs no Python or admin rights,
+installs the app, presets and menu script, and adds a Start menu entry. Windows may warn about an unknown publisher because the
+file isn't signed. Restart Resolve afterwards. Remove it in Windows Settings > Apps.
+
+**From this folder:** save your project, then right-click `install.ps1` > **Run with PowerShell**. Restart Resolve. Run it again if you move this
 folder. (Double-clicking `dist/ZothMotion.drfx` installs the presets only, without the menu script.) To remove it: `.\install.ps1 -Uninstall`.
 
 ## Use
@@ -71,6 +75,7 @@ Edit `tools/presets.py` (brand colours are on the line starting `INK, ACCENT`), 
     python tools/preview.py        # redraw previews (add a name to redraw only some)
     python tools/check.py          # check control names against the installed Resolve (Windows)
     python tools/check_timing.py   # check the animation timing
+    python tools/make_exe.py       # build release/ZothLibrarySetup.exe (first: pip install pyinstaller)
     python library/test_app.py     # test the library app
     python library/test_link.py    # test Put in Resolve on a pretend Resolve
 
