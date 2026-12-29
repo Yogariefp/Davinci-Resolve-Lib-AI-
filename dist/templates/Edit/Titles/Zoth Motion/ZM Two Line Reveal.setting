@@ -1,0 +1,175 @@
+{
+	Tools = ordered() {
+		ZmTwoLineReveal = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				Input1 = InstanceInput { SourceOp = "Top", Source = "StyledText", Name = "Line 1", },
+				Input2 = InstanceInput { SourceOp = "Top", Source = "Font", Name = "Line 1 Font", ControlGroup = 1, },
+				Input3 = InstanceInput { SourceOp = "Top", Source = "Style", Name = "Style", ControlGroup = 1, },
+				Input4 = InstanceInput { SourceOp = "Top", Source = "Size", Name = "Line 1 Size", MinScale = 0, MaxScale = 0.3, Default = 0.085, },
+				Input5 = InstanceInput { SourceOp = "Top", Source = "Red1", Name = "Line 1 Colour", ControlGroup = 21, Default = 1, },
+				Input6 = InstanceInput { SourceOp = "Top", Source = "Green1", ControlGroup = 21, Default = 1, },
+				Input7 = InstanceInput { SourceOp = "Top", Source = "Blue1", ControlGroup = 21, Default = 1, },
+				Input8 = InstanceInput { SourceOp = "Bottom", Source = "StyledText", Name = "Line 2", },
+				Input9 = InstanceInput { SourceOp = "Bottom", Source = "Font", Name = "Line 2 Font", ControlGroup = 2, },
+				Input10 = InstanceInput { SourceOp = "Bottom", Source = "Style", Name = "Style", ControlGroup = 2, },
+				Input11 = InstanceInput { SourceOp = "Bottom", Source = "Size", Name = "Line 2 Size", MinScale = 0, MaxScale = 0.3, Default = 0.04, },
+				Input12 = InstanceInput { SourceOp = "Bottom", Source = "Red1", Name = "Line 2 Colour", ControlGroup = 22, Default = 0.18, },
+				Input13 = InstanceInput { SourceOp = "Bottom", Source = "Green1", ControlGroup = 22, Default = 0.85, },
+				Input14 = InstanceInput { SourceOp = "Bottom", Source = "Blue1", ControlGroup = 22, Default = 0.78, },
+				Input15 = InstanceInput { SourceOp = "Layout", Source = "Center", Name = "Position", },
+				Input16 = InstanceInput { SourceOp = "Layout", Source = "Size", Name = "Scale", MinScale = 0, MaxScale = 3, Default = 1, },
+				Input17 = InstanceInput { SourceOp = "Layout", Source = "Angle", Name = "Rotation", MinScale = -180, MaxScale = 180, Default = 0, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Layout", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Clear = Background {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0, },
+						TopLeftGreen = Input { Value = 0, },
+						TopLeftBlue = Input { Value = 0, },
+						TopLeftAlpha = Input { Value = 0, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				TopWindow = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.56 }, },
+						Width = Input { Value = 1, },
+						Height = Input { Value = 0.15, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				TopMoveKeys = BezierSpline {
+					KeyFrames = { [0] = { 1, RH = { 7.333333, 0.666667 }, Flags = { Linear = true } }, [22] = { 0, LH = { 14.666667, 0.333333 }, RH = { 46.333333, 0 }, Flags = { Linear = true } }, [95] = { 0, LH = { 70.666667, 0 }, RH = { 100.666667, 0.333333 }, Flags = { Linear = true } }, [112] = { 1, LH = { 106.333333, 0.666667 }, Flags = { Linear = true } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				TopMove = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Custom" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						Input = Input { SourceOp = "TopMoveKeys", Source = "Value", },
+						EaseIn = Input { Value = FuID { "Quart" }, },
+						Scale = Input { Value = -0.16, },
+						Offset = Input { Value = 0.56, },
+					},
+				},
+				TopPath = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { Value = 0.5, },
+						Y = Input { SourceOp = "TopMove", Source = "Value", },
+					},
+				},
+				Top = TextPlus {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						StyledText = Input { Value = "FIRST LINE", },
+						Font = Input { Value = "Open Sans", },
+						Style = Input { Value = "Bold", },
+						Size = Input { Value = 0.085, },
+						Red1 = Input { Value = 1, },
+						Green1 = Input { Value = 1, },
+						Blue1 = Input { Value = 1, },
+						EffectMask = Input { SourceOp = "TopWindow", Source = "Mask", },
+						Center = Input { SourceOp = "TopPath", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				TopJoin = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						Background = Input { SourceOp = "Clear", Source = "Output", },
+						Foreground = Input { SourceOp = "Top", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+				BottomWindow = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.43 }, },
+						Width = Input { Value = 1, },
+						Height = Input { Value = 0.09, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 440, 0 } },
+				},
+				BottomMoveKeys = BezierSpline {
+					KeyFrames = { [0] = { 1, RH = { 2, 1 }, Flags = { Linear = true } }, [6] = { 1, LH = { 4, 1 }, RH = { 13.333333, 0.666667 }, Flags = { Linear = true } }, [28] = { 0, LH = { 20.666667, 0.333333 }, RH = { 48.333333, 0 }, Flags = { Linear = true } }, [89] = { 0, LH = { 68.666667, 0 }, RH = { 94.666667, 0.333333 }, Flags = { Linear = true } }, [106] = { 1, LH = { 100.333333, 0.666667 }, Flags = { Linear = true } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				BottomMove = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Custom" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						Input = Input { SourceOp = "BottomMoveKeys", Source = "Value", },
+						EaseIn = Input { Value = FuID { "Quart" }, },
+						Scale = Input { Value = -0.16, },
+						Offset = Input { Value = 0.43, },
+					},
+				},
+				BottomPath = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { Value = 0.5, },
+						Y = Input { SourceOp = "BottomMove", Source = "Value", },
+					},
+				},
+				Bottom = TextPlus {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						StyledText = Input { Value = "second line goes here", },
+						Font = Input { Value = "Open Sans", },
+						Style = Input { Value = "Regular", },
+						Size = Input { Value = 0.04, },
+						Red1 = Input { Value = 0.18, },
+						Green1 = Input { Value = 0.85, },
+						Blue1 = Input { Value = 0.78, },
+						EffectMask = Input { SourceOp = "BottomWindow", Source = "Mask", },
+						Center = Input { SourceOp = "BottomPath", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 550, 0 } },
+				},
+				BottomJoin = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						Background = Input { SourceOp = "TopJoin", Source = "Output", },
+						Foreground = Input { SourceOp = "Bottom", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 660, 0 } },
+				},
+				Hold = KeyStretcher {
+					CtrlWZoom = false,
+					Inputs = {
+						Keyframes = Input { SourceOp = "BottomJoin", Source = "Output", },
+						SourceEnd = Input { Value = 119, },
+						StretchStart = Input { Value = 50, },
+						StretchEnd = Input { Value = 85, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 770, 0 } },
+				},
+				Layout = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Hold", Source = "Result", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 880, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmTwoLineReveal",
+}

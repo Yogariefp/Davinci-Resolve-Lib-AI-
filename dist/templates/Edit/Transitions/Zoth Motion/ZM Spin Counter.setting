@@ -1,0 +1,130 @@
+{
+	Tools = ordered() {
+		ZmSpinCounter = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "OutMove", Source = "Input", },
+				MainInput2 = InstanceInput { SourceOp = "InMove", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Turn", Source = "Scale", Name = "Rotation", MinScale = -360, MaxScale = 360, Default = 180, },
+				Input2 = InstanceInput { SourceOp = "Punch", Source = "Scale", Name = "Zoom Punch", MinScale = 0, MaxScale = 2, Default = 0.4, },
+				Input3 = InstanceInput { SourceOp = "StreakAmount", Source = "Scale", Name = "Spin Blur", MinScale = 0, MaxScale = 60, Default = 18, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Streak", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				PunchLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.166667, 0.333333 }, Flags = { Linear = true } }, [0.5] = { 1, LH = { 0.333333, 0.666667 }, RH = { 0.666667, 0.666667 }, Flags = { Linear = true } }, [1] = { 0, LH = { 0.833333, 0.333333 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Punch = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "PunchLookup", Source = "Value", },
+						Scale = Input { Value = 0.4, },
+						Offset = Input { Value = 1, },
+					},
+				},
+				Turn = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Quart" }, },
+						EaseOut = Input { Value = FuID { "Quart" }, },
+						Scale = Input { Value = 180, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				OutMove = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Edges = Input { Value = 3, },
+						Size = Input { SourceOp = "Punch", Source = "Value", },
+						Angle = Input { SourceOp = "Turn", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				TurnIn = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Quart" }, },
+						EaseOut = Input { Value = FuID { "Quart" }, },
+						Invert = Input { Value = 1, },
+						Scale = Input { Expression = "-Turn.Scale", },
+						Offset = Input { Value = 0, },
+					},
+				},
+				InMove = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Edges = Input { Value = 3, },
+						Size = Input { SourceOp = "Punch", Source = "Value", },
+						Angle = Input { SourceOp = "TurnIn", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				CutTimeLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.165, 0 }, Flags = { Linear = true } }, [0.495] = { 0, LH = { 0.33, 0 }, RH = { 0.498333, 0.333333 }, Flags = { Linear = true } }, [0.505] = { 1, LH = { 0.501667, 0.666667 }, RH = { 0.67, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.835, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				CutTime = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "CutTimeLookup", Source = "Value", },
+						Scale = Input { Value = 1, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Cut = Dissolve {
+					CtrlWZoom = false,
+					Inputs = {
+						Operation = Input { Value = FuID { "DFTDissolve" }, },
+						Background = Input { SourceOp = "OutMove", Source = "Output", },
+						Foreground = Input { SourceOp = "InMove", Source = "Output", },
+						Mix = Input { SourceOp = "CutTime", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				StreakAmountLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.166667, 0.333333 }, Flags = { Linear = true } }, [0.5] = { 1, LH = { 0.333333, 0.666667 }, RH = { 0.666667, 0.666667 }, Flags = { Linear = true } }, [1] = { 0, LH = { 0.833333, 0.333333 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				StreakAmount = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "StreakAmountLookup", Source = "Value", },
+						Scale = Input { Value = 18, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Streak = DirectionalBlur {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Cut", Source = "Output", },
+						Type = Input { Value = 1, },
+						Length = Input { Value = 0, },
+						Angle = Input { SourceOp = "StreakAmount", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmSpinCounter",
+}

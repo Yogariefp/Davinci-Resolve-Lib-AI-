@@ -1,0 +1,107 @@
+{
+	Tools = ordered() {
+		ZmLiquidWarp = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Cut", Source = "Background", },
+				MainInput2 = InstanceInput { SourceOp = "Cut", Source = "Foreground", },
+				Input1 = InstanceInput { SourceOp = "Warp", Source = "Scale", Name = "Warp Amount", MinScale = 0, MaxScale = 0.12, Default = 0.08, },
+				Input2 = InstanceInput { SourceOp = "Waves", Source = "XScale", Name = "Wave Scale", MinScale = 0.5, MaxScale = 12, Default = 3, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Bend", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				CutTimeLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.1, 0 }, Flags = { Linear = true } }, [0.3] = { 0, LH = { 0.2, 0 }, RH = { 0.433333, 0.333333 }, Flags = { Linear = true } }, [0.7] = { 1, LH = { 0.566667, 0.666667 }, RH = { 0.8, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.9, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				CutTime = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "CutTimeLookup", Source = "Value", },
+						Scale = Input { Value = 1, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Cut = Dissolve {
+					CtrlWZoom = false,
+					Inputs = {
+						Operation = Input { Value = FuID { "DFTDissolve" }, },
+						Mix = Input { SourceOp = "CutTime", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				OverscanAmountLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.166667, 0.333333 }, Flags = { Linear = true } }, [0.5] = { 1, LH = { 0.333333, 0.666667 }, RH = { 0.666667, 0.666667 }, Flags = { Linear = true } }, [1] = { 0, LH = { 0.833333, 0.333333 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				OverscanAmount = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "OverscanAmountLookup", Source = "Value", },
+						Scale = Input { Value = 0.3, },
+						Offset = Input { Value = 1, },
+					},
+				},
+				Overscan = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Cut", Source = "Output", },
+						Edges = Input { Value = 3, },
+						Size = Input { SourceOp = "OverscanAmount", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Waves = FastNoise {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						XScale = Input { Value = 3, },
+						Detail = Input { Value = 0, },
+						SeetheRate = Input { Value = 0.08, },
+						Color1Alpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				WarpLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.166667, 0.333333 }, Flags = { Linear = true } }, [0.5] = { 1, LH = { 0.333333, 0.666667 }, RH = { 0.666667, 0.666667 }, Flags = { Linear = true } }, [1] = { 0, LH = { 0.833333, 0.333333 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Warp = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "WarpLookup", Source = "Value", },
+						Scale = Input { Value = 0.08, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bend = Displace {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Overscan", Source = "Output", },
+						Foreground = Input { SourceOp = "Waves", Source = "Output", },
+						Type = Input { Value = 1, },
+						XRefraction = Input { SourceOp = "Warp", Source = "Value", },
+						YRefraction = Input { SourceOp = "Warp", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmLiquidWarp",
+}

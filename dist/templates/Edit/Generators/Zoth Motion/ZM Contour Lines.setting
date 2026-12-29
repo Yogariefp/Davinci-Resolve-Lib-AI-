@@ -1,0 +1,44 @@
+{
+	Tools = ordered() {
+		ZmContourLines = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				Input1 = InstanceInput { SourceOp = "Lines", Source = "Color1Red", Name = "Background", ControlGroup = 1, Default = 0.07, },
+				Input2 = InstanceInput { SourceOp = "Lines", Source = "Color1Green", ControlGroup = 1, Default = 0.07, },
+				Input3 = InstanceInput { SourceOp = "Lines", Source = "Color1Blue", ControlGroup = 1, Default = 0.11, },
+				Input4 = InstanceInput { SourceOp = "Lines", Source = "Color2Red", Name = "Line Colour", ControlGroup = 2, Default = 0.18, },
+				Input5 = InstanceInput { SourceOp = "Lines", Source = "Color2Green", ControlGroup = 2, Default = 0.85, },
+				Input6 = InstanceInput { SourceOp = "Lines", Source = "Color2Blue", ControlGroup = 2, Default = 0.78, },
+				Input7 = InstanceInput { SourceOp = "Lines", Source = "XScale", Name = "Scale", MinScale = 0, MaxScale = 10, Default = 2, },
+				Input8 = InstanceInput { SourceOp = "Lines", Source = "SeetheRate", Name = "Speed", MinScale = 0, MaxScale = 0.3, Default = 0.02, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Lines", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Lines = FastNoise {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						XScale = Input { Value = 2, },
+						Detail = Input { Value = 0, },
+						SeetheRate = Input { Value = 0.02, },
+						Discontinuous = Input { Value = 1, },
+						Inverted = Input { Value = 1, },
+						Color1Red = Input { Value = 0.07, },
+						Color1Green = Input { Value = 0.07, },
+						Color1Blue = Input { Value = 0.11, },
+						Color1Alpha = Input { Value = 1, },
+						Color2Red = Input { Value = 0.18, },
+						Color2Green = Input { Value = 0.85, },
+						Color2Blue = Input { Value = 0.78, },
+						Color2Alpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmContourLines",
+}

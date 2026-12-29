@@ -1,0 +1,180 @@
+{
+	Tools = ordered() {
+		ZmBlindsHorizontal = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Join", Source = "Background", },
+				MainInput2 = InstanceInput { SourceOp = "Join", Source = "Foreground", },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Join", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Grow1Lookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.066667, 0.183333 }, Flags = { Linear = true } }, [0.2] = { 0.55, LH = { 0.133333, 0.366667 }, RH = { 0.25, 0.66 }, Flags = { Linear = true } }, [0.35] = { 0.88, LH = { 0.3, 0.77 }, RH = { 0.4, 0.92 }, Flags = { Linear = true } }, [0.5] = { 1, LH = { 0.45, 0.96 }, RH = { 0.666667, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.833333, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Grow1 = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "Grow1Lookup", Source = "Value", },
+						Scale = Input { Value = 0.17, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bar1 = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.916667 }, },
+						Width = Input { Value = 1.1, },
+						Height = Input { SourceOp = "Grow1", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Grow2Lookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.033333, 0 }, Flags = { Linear = true } }, [0.1] = { 0, LH = { 0.066667, 0 }, RH = { 0.166667, 0.183333 }, Flags = { Linear = true } }, [0.3] = { 0.55, LH = { 0.233333, 0.366667 }, RH = { 0.35, 0.66 }, Flags = { Linear = true } }, [0.45] = { 0.88, LH = { 0.4, 0.77 }, RH = { 0.5, 0.92 }, Flags = { Linear = true } }, [0.6] = { 1, LH = { 0.55, 0.96 }, RH = { 0.733333, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.866667, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Grow2 = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "Grow2Lookup", Source = "Value", },
+						Scale = Input { Value = 0.17, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bar2 = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.75 }, },
+						Width = Input { Value = 1.1, },
+						Height = Input { SourceOp = "Grow2", Source = "Value", },
+						EffectMask = Input { SourceOp = "Bar1", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Grow3Lookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.066667, 0 }, Flags = { Linear = true } }, [0.2] = { 0, LH = { 0.133333, 0 }, RH = { 0.266667, 0.183333 }, Flags = { Linear = true } }, [0.4] = { 0.55, LH = { 0.333333, 0.366667 }, RH = { 0.45, 0.66 }, Flags = { Linear = true } }, [0.55] = { 0.88, LH = { 0.5, 0.77 }, RH = { 0.6, 0.92 }, Flags = { Linear = true } }, [0.7] = { 1, LH = { 0.65, 0.96 }, RH = { 0.8, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.9, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Grow3 = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "Grow3Lookup", Source = "Value", },
+						Scale = Input { Value = 0.17, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bar3 = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.583333 }, },
+						Width = Input { Value = 1.1, },
+						Height = Input { SourceOp = "Grow3", Source = "Value", },
+						EffectMask = Input { SourceOp = "Bar2", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				Grow4Lookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.1, 0 }, Flags = { Linear = true } }, [0.3] = { 0, LH = { 0.2, 0 }, RH = { 0.366667, 0.183333 }, Flags = { Linear = true } }, [0.5] = { 0.55, LH = { 0.433333, 0.366667 }, RH = { 0.55, 0.66 }, Flags = { Linear = true } }, [0.65] = { 0.88, LH = { 0.6, 0.77 }, RH = { 0.7, 0.92 }, Flags = { Linear = true } }, [0.8] = { 1, LH = { 0.75, 0.96 }, RH = { 0.866667, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.933333, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Grow4 = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "Grow4Lookup", Source = "Value", },
+						Scale = Input { Value = 0.17, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bar4 = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.416667 }, },
+						Width = Input { Value = 1.1, },
+						Height = Input { SourceOp = "Grow4", Source = "Value", },
+						EffectMask = Input { SourceOp = "Bar3", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+				Grow5Lookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.133333, 0 }, Flags = { Linear = true } }, [0.4] = { 0, LH = { 0.266667, 0 }, RH = { 0.466667, 0.183333 }, Flags = { Linear = true } }, [0.6] = { 0.55, LH = { 0.533333, 0.366667 }, RH = { 0.65, 0.66 }, Flags = { Linear = true } }, [0.75] = { 0.88, LH = { 0.7, 0.77 }, RH = { 0.8, 0.92 }, Flags = { Linear = true } }, [0.9] = { 1, LH = { 0.85, 0.96 }, RH = { 0.933333, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.966667, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Grow5 = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "Grow5Lookup", Source = "Value", },
+						Scale = Input { Value = 0.17, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bar5 = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.25 }, },
+						Width = Input { Value = 1.1, },
+						Height = Input { SourceOp = "Grow5", Source = "Value", },
+						EffectMask = Input { SourceOp = "Bar4", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 440, 0 } },
+				},
+				Grow6Lookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.166667, 0 }, Flags = { Linear = true } }, [0.5] = { 0, LH = { 0.333333, 0 }, RH = { 0.566667, 0.183333 }, Flags = { Linear = true } }, [0.7] = { 0.55, LH = { 0.633333, 0.366667 }, RH = { 0.75, 0.66 }, Flags = { Linear = true } }, [0.85] = { 0.88, LH = { 0.8, 0.77 }, RH = { 0.9, 0.92 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.95, 0.96 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Grow6 = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "Grow6Lookup", Source = "Value", },
+						Scale = Input { Value = 0.17, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Bar6 = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Value = { 0.5, 0.083333 }, },
+						Width = Input { Value = 1.1, },
+						Height = Input { SourceOp = "Grow6", Source = "Value", },
+						EffectMask = Input { SourceOp = "Bar5", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 550, 0 } },
+				},
+				Join = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						EffectMask = Input { SourceOp = "Bar6", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 660, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmBlindsHorizontal",
+}

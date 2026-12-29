@@ -1,0 +1,36 @@
+{
+	Tools = ordered() {
+		ZmSlowZoomOut = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Move", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Amount", Source = "Scale", Name = "Zoom", MinScale = -0.5, MaxScale = 0.5, Default = -0.12, },
+				Input2 = InstanceInput { SourceOp = "Amount", Source = "Offset", Name = "Start Size", MinScale = 1, MaxScale = 2, Default = 1.12, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Move", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Amount = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						Scale = Input { Value = -0.12, },
+						Offset = Input { Value = 1.12, },
+					},
+				},
+				Move = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Edges = Input { Value = 3, },
+						Size = Input { SourceOp = "Amount", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmSlowZoomOut",
+}

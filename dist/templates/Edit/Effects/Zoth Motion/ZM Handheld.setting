@@ -1,0 +1,40 @@
+{
+	Tools = ordered() {
+		ZmHandheld = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Overscan", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Shake", Source = "OverallStrength", Name = "Strength", MinScale = 0, MaxScale = 1, Default = 1, },
+				Input2 = InstanceInput { SourceOp = "Shake", Source = "Speed", Name = "Speed", MinScale = 0, MaxScale = 1, Default = 0.25, },
+				Input3 = InstanceInput { SourceOp = "Overscan", Source = "Size", Name = "Overscan", MinScale = 1, MaxScale = 1.5, Default = 1.06, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Shake", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Overscan = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Size = Input { Value = 1.06, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Shake = CameraShake {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Overscan", Source = "Output", },
+						XDeviation = Input { Value = 0.02, },
+						YDeviation = Input { Value = 0.02, },
+						RotationDeviation = Input { Value = 0.01, },
+						Randomness = Input { Value = 0.8, },
+						Speed = Input { Value = 0.25, },
+						Edges = Input { Value = 3, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmHandheld",
+}

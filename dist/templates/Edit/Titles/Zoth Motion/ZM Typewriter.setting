@@ -1,0 +1,64 @@
+{
+	Tools = ordered() {
+		ZmTypewriter = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				Input1 = InstanceInput { SourceOp = "Words", Source = "StyledText", Name = "Text", },
+				Input2 = InstanceInput { SourceOp = "Words", Source = "Font", Name = "Text Font", ControlGroup = 1, },
+				Input3 = InstanceInput { SourceOp = "Words", Source = "Style", Name = "Style", ControlGroup = 1, },
+				Input4 = InstanceInput { SourceOp = "Words", Source = "Size", Name = "Text Size", MinScale = 0, MaxScale = 0.3, Default = 0.05, },
+				Input5 = InstanceInput { SourceOp = "Words", Source = "Red1", Name = "Text Colour", ControlGroup = 21, Default = 1, },
+				Input6 = InstanceInput { SourceOp = "Words", Source = "Green1", ControlGroup = 21, Default = 1, },
+				Input7 = InstanceInput { SourceOp = "Words", Source = "Blue1", ControlGroup = 21, Default = 1, },
+				Input8 = InstanceInput { SourceOp = "Layout", Source = "Center", Name = "Position", },
+				Input9 = InstanceInput { SourceOp = "Layout", Source = "Size", Name = "Scale", MinScale = 0, MaxScale = 3, Default = 1, },
+				Input10 = InstanceInput { SourceOp = "Layout", Source = "Angle", Name = "Rotation", MinScale = -180, MaxScale = 180, Default = 0, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Layout", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Typing = BezierSpline {
+					KeyFrames = { [0] = { 0, RH = { 14, 0.333333 }, Flags = { Linear = true } }, [42] = { 1, LH = { 28, 0.666667 }, RH = { 59.666667, 1 }, Flags = { Linear = true } }, [95] = { 1, LH = { 77.333333, 1 }, RH = { 101.666667, 0.666667 }, Flags = { Linear = true } }, [115] = { 0, LH = { 108.333333, 0.333333 }, Flags = { Linear = true } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Words = TextPlus {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						StyledText = Input { Value = "Typed out, one key at a time", },
+						Font = Input { Value = "Open Sans", },
+						Style = Input { Value = "Regular", },
+						Size = Input { Value = 0.05, },
+						Red1 = Input { Value = 1, },
+						Green1 = Input { Value = 1, },
+						Blue1 = Input { Value = 1, },
+						End = Input { SourceOp = "Typing", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Hold = KeyStretcher {
+					CtrlWZoom = false,
+					Inputs = {
+						Keyframes = Input { SourceOp = "Words", Source = "Output", },
+						SourceEnd = Input { Value = 119, },
+						StretchStart = Input { Value = 50, },
+						StretchEnd = Input { Value = 85, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Layout = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Hold", Source = "Result", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmTypewriter",
+}

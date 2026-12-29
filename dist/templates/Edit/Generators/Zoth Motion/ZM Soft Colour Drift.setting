@@ -1,0 +1,43 @@
+{
+	Tools = ordered() {
+		ZmSoftColourDrift = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				Input1 = InstanceInput { SourceOp = "Drift", Source = "Color1Red", Name = "Colour 1", ControlGroup = 1, Default = 0.1, },
+				Input2 = InstanceInput { SourceOp = "Drift", Source = "Color1Green", ControlGroup = 1, Default = 0.08, },
+				Input3 = InstanceInput { SourceOp = "Drift", Source = "Color1Blue", ControlGroup = 1, Default = 0.3, },
+				Input4 = InstanceInput { SourceOp = "Drift", Source = "Color2Red", Name = "Colour 2", ControlGroup = 2, Default = 1, },
+				Input5 = InstanceInput { SourceOp = "Drift", Source = "Color2Green", ControlGroup = 2, Default = 0.33, },
+				Input6 = InstanceInput { SourceOp = "Drift", Source = "Color2Blue", ControlGroup = 2, Default = 0.24, },
+				Input7 = InstanceInput { SourceOp = "Drift", Source = "XScale", Name = "Scale", MinScale = 0, MaxScale = 5, Default = 0.8, },
+				Input8 = InstanceInput { SourceOp = "Drift", Source = "SeetheRate", Name = "Speed", MinScale = 0, MaxScale = 0.3, Default = 0.03, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Drift", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Drift = FastNoise {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						XScale = Input { Value = 0.8, },
+						Detail = Input { Value = 0, },
+						SeetheRate = Input { Value = 0.03, },
+						Contrast = Input { Value = 1.4, },
+						Color1Red = Input { Value = 0.1, },
+						Color1Green = Input { Value = 0.08, },
+						Color1Blue = Input { Value = 0.3, },
+						Color1Alpha = Input { Value = 1, },
+						Color2Red = Input { Value = 1, },
+						Color2Green = Input { Value = 0.33, },
+						Color2Blue = Input { Value = 0.24, },
+						Color2Alpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmSoftColourDrift",
+}

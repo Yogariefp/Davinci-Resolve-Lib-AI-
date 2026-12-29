@@ -1,0 +1,108 @@
+{
+	Tools = ordered() {
+		ZmPushDown = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "OutMove", Source = "Input", },
+				MainInput2 = InstanceInput { SourceOp = "InMove", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "StreakAmount", Source = "Scale", Name = "Motion Blur", MinScale = 0, MaxScale = 0.5, Default = 0.04, },
+				Input2 = InstanceInput { SourceOp = "MoveOut", Source = "EaseIn", Name = "Ease In", },
+				Input3 = InstanceInput { SourceOp = "MoveOut", Source = "EaseOut", Name = "Ease Out", },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Streak", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				MoveOut = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Quint" }, },
+						EaseOut = Input { Value = FuID { "Quint" }, },
+						Scale = Input { Value = -1, },
+						Offset = Input { Value = 0.5, },
+					},
+				},
+				MoveIn = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Quint" }, },
+						EaseOut = Input { Value = FuID { "Quint" }, },
+						Invert = Input { Value = 1, },
+						Scale = Input { Expression = "-MoveOut.Scale", },
+						Offset = Input { Value = 0.5, },
+					},
+				},
+				OutPath = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { Value = 0.5, },
+						Y = Input { SourceOp = "MoveOut", Source = "Value", },
+					},
+				},
+				OutMove = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { SourceOp = "OutPath", Source = "Value", },
+						Edges = Input { Value = 0, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				InPath = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { Value = 0.5, },
+						Y = Input { SourceOp = "MoveIn", Source = "Value", },
+					},
+				},
+				InMove = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { SourceOp = "InPath", Source = "Value", },
+						Edges = Input { Value = 0, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Join = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						Background = Input { SourceOp = "OutMove", Source = "Output", },
+						Foreground = Input { SourceOp = "InMove", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				StreakAmountLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.166667, 0.333333 }, Flags = { Linear = true } }, [0.5] = { 1, LH = { 0.333333, 0.666667 }, RH = { 0.666667, 0.666667 }, Flags = { Linear = true } }, [1] = { 0, LH = { 0.833333, 0.333333 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				StreakAmount = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "StreakAmountLookup", Source = "Value", },
+						Scale = Input { Value = 0.04, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Streak = DirectionalBlur {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Join", Source = "Output", },
+						Type = Input { Value = 2, },
+						Angle = Input { Value = 90, },
+						Length = Input { SourceOp = "StreakAmount", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmPushDown",
+}

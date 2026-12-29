@@ -1,0 +1,56 @@
+{
+	Tools = ordered() {
+		ZmRoundedCard = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Card", Source = "Foreground", },
+				Input1 = InstanceInput { SourceOp = "Corners", Source = "CornerRadius", Name = "Corner Radius", MinScale = 0, MaxScale = 1, Default = 0.12, },
+				Input2 = InstanceInput { SourceOp = "Place", Source = "Size", Name = "Size", MinScale = 0, MaxScale = 2, Default = 0.8, },
+				Input3 = InstanceInput { SourceOp = "Place", Source = "Center", Name = "Position", },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Place", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Corners = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Width = Input { Value = 1, },
+						Height = Input { Value = 1, },
+						CornerRadius = Input { Value = 0.12, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Clear = Background {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0, },
+						TopLeftGreen = Input { Value = 0, },
+						TopLeftBlue = Input { Value = 0, },
+						TopLeftAlpha = Input { Value = 0, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Card = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						EffectMask = Input { SourceOp = "Corners", Source = "Mask", },
+						Background = Input { SourceOp = "Clear", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				Place = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Input = Input { SourceOp = "Card", Source = "Output", },
+						Size = Input { Value = 0.8, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmRoundedCard",
+}

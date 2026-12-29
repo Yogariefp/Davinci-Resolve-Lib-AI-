@@ -1,0 +1,52 @@
+{
+	Tools = ordered() {
+		ZmVignette = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Darken", Source = "Background", },
+				Input1 = InstanceInput { SourceOp = "Darken", Source = "Blend", Name = "Strength", MinScale = 0, MaxScale = 1, Default = 0.6, },
+				Input2 = InstanceInput { SourceOp = "Shape", Source = "SoftEdge", Name = "Softness", MinScale = 0, MaxScale = 0.5, Default = 0.2, },
+				Input3 = InstanceInput { SourceOp = "Shade", Source = "TopLeftRed", Name = "Colour", ControlGroup = 1, Default = 0, },
+				Input4 = InstanceInput { SourceOp = "Shade", Source = "TopLeftGreen", ControlGroup = 1, Default = 0, },
+				Input5 = InstanceInput { SourceOp = "Shade", Source = "TopLeftBlue", ControlGroup = 1, Default = 0, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Darken", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Shape = EllipseMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Width = Input { Value = 1.05, },
+						Height = Input { Value = 0.8, },
+						SoftEdge = Input { Value = 0.2, },
+						Invert = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Shade = Background {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0, },
+						TopLeftGreen = Input { Value = 0, },
+						TopLeftBlue = Input { Value = 0, },
+						TopLeftAlpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Darken = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						EffectMask = Input { SourceOp = "Shape", Source = "Mask", },
+						Blend = Input { Value = 0.6, },
+						Foreground = Input { SourceOp = "Shade", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmVignette",
+}

@@ -1,0 +1,60 @@
+{
+	Tools = ordered() {
+		ZmPanDownLeft = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Move", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Move", Source = "Size", Name = "Zoom / Travel", MinScale = 1, MaxScale = 2, Default = 1.25, },
+				Input2 = InstanceInput { SourceOp = "PanX", Source = "EaseIn", Name = "Ease In X", },
+				Input3 = InstanceInput { SourceOp = "PanX", Source = "EaseOut", Name = "Ease Out X", },
+				Input4 = InstanceInput { SourceOp = "PanY", Source = "EaseIn", Name = "Ease In Y", },
+				Input5 = InstanceInput { SourceOp = "PanY", Source = "EaseOut", Name = "Ease Out Y", },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Move", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				PanX = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Sine" }, },
+						EaseOut = Input { Value = FuID { "Sine" }, },
+						Scale = Input { Expression = "1 * (Move.Size - 1)", },
+						Offset = Input { Expression = "0.5 + -1 * (Move.Size - 1) / 2", },
+					},
+				},
+				PanY = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Sine" }, },
+						EaseOut = Input { Value = FuID { "Sine" }, },
+						Scale = Input { Expression = "1 * (Move.Size - 1)", },
+						Offset = Input { Expression = "0.5 + -1 * (Move.Size - 1) / 2", },
+					},
+				},
+				Path = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { SourceOp = "PanX", Source = "Value", },
+						Y = Input { SourceOp = "PanY", Source = "Value", },
+					},
+				},
+				Move = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { SourceOp = "Path", Source = "Value", },
+						Size = Input { Value = 1.25, },
+						Edges = Input { Value = 3, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmPanDownLeft",
+}

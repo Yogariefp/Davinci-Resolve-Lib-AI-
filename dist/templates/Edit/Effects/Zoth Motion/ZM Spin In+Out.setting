@@ -1,0 +1,100 @@
+{
+	Tools = ordered() {
+		ZmSpinInOut = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Move", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Turn", Source = "Scale", Name = "Rotation", MinScale = -360, MaxScale = 360, Default = 120, },
+				Input2 = InstanceInput { SourceOp = "Amount", Source = "Scale", Name = "Scale Change", MinScale = -1, MaxScale = 0, Default = -1, },
+				Input3 = InstanceInput { SourceOp = "Amount", Source = "EaseIn", Name = "Easing", },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Fade", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				TravelKeys = BezierSpline {
+					KeyFrames = { [0] = { 1, RH = { 5, 0.666667 }, Flags = { Linear = true } }, [15] = { 0, LH = { 10, 0.333333 }, RH = { 44.666667, 0 }, Flags = { Linear = true } }, [104] = { 0, LH = { 74.333333, 0 }, RH = { 109, 0.333333 }, Flags = { Linear = true } }, [119] = { 1, LH = { 114, 0.666667 }, Flags = { Linear = true } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Travel = KeyStretcherMod {
+					CtrlWZoom = false,
+					Inputs = {
+						Keyframes = Input { SourceOp = "TravelKeys", Source = "Value", },
+						SourceEnd = Input { Value = 119, },
+						StretchStart = Input { Value = 20, },
+						StretchEnd = Input { Value = 99, },
+					},
+				},
+				Turn = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Custom" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						Input = Input { SourceOp = "Travel", Source = "Result", },
+						EaseIn = Input { Value = FuID { "Quart" }, },
+						Scale = Input { Value = 120, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Amount = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Custom" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						Input = Input { SourceOp = "Travel", Source = "Result", },
+						EaseIn = Input { Value = FuID { "Quart" }, },
+						Scale = Input { Value = -1, },
+						Offset = Input { Value = 1, },
+					},
+				},
+				Move = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Size = Input { SourceOp = "Amount", Source = "Value", },
+						Angle = Input { SourceOp = "Turn", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				Clear = Background {
+					CtrlWZoom = false,
+					Inputs = {
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0, },
+						TopLeftGreen = Input { Value = 0, },
+						TopLeftBlue = Input { Value = 0, },
+						TopLeftAlpha = Input { Value = 0, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				OpacityLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 1, RH = { 0.2, 1 }, Flags = { Linear = true } }, [0.6] = { 1, LH = { 0.4, 1 }, RH = { 0.733333, 0.666667 }, Flags = { Linear = true } }, [1] = { 0, LH = { 0.866667, 0.333333 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				Opacity = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Custom" }, },
+						Input = Input { SourceOp = "Travel", Source = "Result", },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "OpacityLookup", Source = "Value", },
+					},
+				},
+				Fade = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						Blend = Input { SourceOp = "Opacity", Source = "Value", },
+						Background = Input { SourceOp = "Clear", Source = "Output", },
+						Foreground = Input { SourceOp = "Move", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmSpinInOut",
+}

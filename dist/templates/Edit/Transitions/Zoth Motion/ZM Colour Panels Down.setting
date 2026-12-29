@@ -1,0 +1,142 @@
+{
+	Tools = ordered() {
+		ZmColourPanelsDown = GroupOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Cut", Source = "Background", },
+				MainInput2 = InstanceInput { SourceOp = "Cut", Source = "Foreground", },
+				Input1 = InstanceInput { SourceOp = "Front", Source = "TopLeftRed", Name = "Main Colour", ControlGroup = 1, Default = 1, },
+				Input2 = InstanceInput { SourceOp = "Front", Source = "TopLeftGreen", ControlGroup = 1, Default = 0.33, },
+				Input3 = InstanceInput { SourceOp = "Front", Source = "TopLeftBlue", ControlGroup = 1, Default = 0.24, },
+				Input4 = InstanceInput { SourceOp = "Back", Source = "TopLeftRed", Name = "Second Colour", ControlGroup = 2, Default = 0.18, },
+				Input5 = InstanceInput { SourceOp = "Back", Source = "TopLeftGreen", ControlGroup = 2, Default = 0.85, },
+				Input6 = InstanceInput { SourceOp = "Back", Source = "TopLeftBlue", ControlGroup = 2, Default = 0.78, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "FrontJoin", Source = "Output", },
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				CutTimeLookup = LUTBezier {
+					KeyColorSplines = { [0] = { [0] = { 0, RH = { 0.165, 0 }, Flags = { Linear = true } }, [0.495] = { 0, LH = { 0.33, 0 }, RH = { 0.498333, 0.333333 }, Flags = { Linear = true } }, [0.505] = { 1, LH = { 0.501667, 0.666667 }, RH = { 0.67, 1 }, Flags = { Linear = true } }, [1] = { 1, LH = { 0.835, 1 }, Flags = { Linear = true } } } },
+					CtrlWZoom = false,
+					Inputs = {
+					},
+				},
+				CutTime = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Custom" }, },
+						Lookup = Input { SourceOp = "CutTimeLookup", Source = "Value", },
+						Scale = Input { Value = 1, },
+						Offset = Input { Value = 0, },
+					},
+				},
+				Cut = Dissolve {
+					CtrlWZoom = false,
+					Inputs = {
+						Operation = Input { Value = FuID { "DFTDissolve" }, },
+						Mix = Input { SourceOp = "CutTime", Source = "Value", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+				BackMove = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Cubic" }, },
+						EaseOut = Input { Value = FuID { "Cubic" }, },
+						Scale = Input { Value = -2.9, },
+						Offset = Input { Value = 1.95, },
+					},
+				},
+				BackPath = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { Value = 0.5, },
+						Y = Input { SourceOp = "BackMove", Source = "Value", },
+					},
+				},
+				BackMask = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { SourceOp = "BackPath", Source = "Value", },
+						Width = Input { Value = 1.2, },
+						Height = Input { Value = 1.9, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, 0 } },
+				},
+				Back = Background {
+					CtrlWZoom = false,
+					Inputs = {
+						EffectMask = Input { SourceOp = "BackMask", Source = "Mask", },
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 0.18, },
+						TopLeftGreen = Input { Value = 0.85, },
+						TopLeftBlue = Input { Value = 0.78, },
+						TopLeftAlpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 220, 0 } },
+				},
+				BackJoin = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						Background = Input { SourceOp = "Cut", Source = "Output", },
+						Foreground = Input { SourceOp = "Back", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 330, 0 } },
+				},
+				FrontMove = LUTLookup {
+					CtrlWZoom = false,
+					Inputs = {
+						Source = Input { Value = FuID { "Duration" }, },
+						Curve = Input { Value = FuID { "Easing" }, },
+						EaseIn = Input { Value = FuID { "Cubic" }, },
+						EaseOut = Input { Value = FuID { "Cubic" }, },
+						Scale = Input { Value = -2.4, },
+						Offset = Input { Value = 1.7, },
+					},
+				},
+				FrontPath = XYPath {
+					CtrlWZoom = false,
+					Inputs = {
+						X = Input { Value = 0.5, },
+						Y = Input { SourceOp = "FrontMove", Source = "Value", },
+					},
+				},
+				FrontMask = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { SourceOp = "FrontPath", Source = "Value", },
+						Width = Input { Value = 1.2, },
+						Height = Input { Value = 1.4, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 440, 0 } },
+				},
+				Front = Background {
+					CtrlWZoom = false,
+					Inputs = {
+						EffectMask = Input { SourceOp = "FrontMask", Source = "Mask", },
+						UseFrameFormatSettings = Input { Value = 1, },
+						TopLeftRed = Input { Value = 1, },
+						TopLeftGreen = Input { Value = 0.33, },
+						TopLeftBlue = Input { Value = 0.24, },
+						TopLeftAlpha = Input { Value = 1, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 550, 0 } },
+				},
+				FrontJoin = Merge {
+					CtrlWZoom = false,
+					Inputs = {
+						Background = Input { SourceOp = "BackJoin", Source = "Output", },
+						Foreground = Input { SourceOp = "Front", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 660, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "ZmColourPanelsDown",
+}
