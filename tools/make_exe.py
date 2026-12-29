@@ -1,4 +1,4 @@
-"""Build release/ZothLibrarySetup.exe, a one-file installer (Windows). Needs: pip install pyinstaller"""
+"""Build release/ZothLibrarySetup.exe, a one-file installer (Windows)."""
 import os, shutil, subprocess, sys, tempfile, zipfile
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
@@ -43,7 +43,7 @@ def main():
                     "--workpath", os.path.join(WORK, "tmp"), "--specpath", WORK, os.path.join("library", "app.py")], check=True)
     for d in ("dist", "previews", "sfx"): shutil.copytree(d, os.path.join(APP, d))
     os.makedirs(os.path.join(APP, "resolve")); shutil.copy("resolve/Zoth Library.lua", os.path.join(APP, "resolve"))
-    shutil.copy("install.ps1", APP); shutil.copy("setup/setup.ps1", APP)
+    shutil.copy("setup/setup.ps1", APP)
 
     with tempfile.TemporaryDirectory() as data:
         r = subprocess.run([os.path.join(APP, "Zoth Library.exe"), "--self-check"], env={**os.environ, "ZOTH_LIBRARY_DATA": data}, timeout=60)

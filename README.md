@@ -14,12 +14,12 @@ library for you.
 
 ## Install
 
-**Easiest:** run `ZothLibrarySetup.exe` (made with `python tools/make_exe.py`, see below). It needs no Python or admin rights,
-installs the app, presets and menu script, and adds a Start menu entry. Windows may warn about an unknown publisher because the
-file isn't signed. Restart Resolve afterwards. Remove it in Windows Settings > Apps.
+1. Download `ZothLibrarySetup.exe` from this repository's **Releases** page and run it. It needs no Python or admin rights.
+   Windows may warn about an unknown publisher because the file isn't signed: **More info > Run anyway**.
+2. If Resolve is open, save your project and restart it.
+3. Open **Zoth Library** from the Start menu or with **Ctrl+Alt+Shift+Z**, also inside Resolve.
 
-**From this folder:** save your project, then right-click `install.ps1` > **Run with PowerShell**. Restart Resolve. Run it again if you move this
-folder. (Double-clicking `dist/ZothMotion.drfx` installs the presets only, without the menu script.) To remove it: `.\install.ps1 -Uninstall`.
+To update, run the new setup. To remove it, use Windows Settings > Apps; your folder list and your own files are kept.
 
 ## Use
 
@@ -41,8 +41,7 @@ Text, colours, distance, easing and so on are in the Inspector.
 
 ## Zoth Library (previews, sounds, your own folders)
 
-Press **Ctrl+Alt+Shift+Z** (also inside Resolve), or use the Start menu or `Zoth Library.bat`. It is a separate window because Resolve Free does not allow
-script-made panels. Tick **Stay on top of Resolve** to keep it floating.
+Open it with **Ctrl+Alt+Shift+Z**. It is a separate window because Resolve Free does not allow script-made panels. Tick **Stay on top of Resolve** to keep it floating.
 
 - **Put in Resolve** (or double-click an item), then **Workspace > Scripts > Zoth Library** in Resolve, places it at the
   playhead. Click the menu item again to place the same thing elsewhere.
@@ -67,17 +66,22 @@ the Zoom slider, so the edge of the frame never shows.
 
 ## Change or add presets
 
+This part needs Python 3. Set it up once:
+
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -r library/requirements.txt
+
 Edit `tools/presets.py` (brand colours are on the line starting `INK, ACCENT`), then:
 
-    .venv\Scripts\activate         # made by the first run of Zoth Library.bat
-    python tools/build.py          # rebuild the bundle, then run install.ps1 again
+    python tools/build.py          # rebuild the bundle
     python tools/sfx.py            # rebuild the sounds
     python tools/preview.py        # redraw previews (add a name to redraw only some)
     python tools/check.py          # check control names against the installed Resolve (Windows)
     python tools/check_timing.py   # check the animation timing
-    python tools/make_exe.py       # build release/ZothLibrarySetup.exe (first: pip install pyinstaller)
+    python tools/make_exe.py       # build release/ZothLibrarySetup.exe, then run it to update
     python library/test_app.py     # test the library app
     python library/test_link.py    # test Put in Resolve on a pretend Resolve
 
 The menu script is `resolve/Zoth Library.lua`. After changing it, test it with `fuscript.exe resolve\test_link.lua`
-(fuscript is in Resolve's program folder) and run `install.ps1` again.
+(fuscript is in Resolve's program folder) and build and run the setup again. To start the app without building: `python library/app.py`.
